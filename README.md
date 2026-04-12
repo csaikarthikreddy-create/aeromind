@@ -273,5 +273,5 @@ If the Gemini API returns a malformed JSON response mid-stream, the judge worker
 | **LoadIQ agent** | Sai | `agents/loadiq.py` (load optimization logic, ULD assignment, weight/balance constraints), `registry.py` (tool allowlist), FastAPI app (`api/main.py`), Docker Compose setup |
 | **ClearPath agent** | Smridhi | `agents/clearpath.py` (disruption detection, route ranking, reroute handoff), `filter.py` (prompt injection sanitizer), interaction traces, README |
 | **CargoComply agent** | Tina | `agents/cargocomply.py` (RAG compliance sweep, document generation), `worker.py` (LLM-as-judge), `chain.py` (audit hash chain), `db/sql/` (schema & governance views) |
-| **Evaluation & testing** | Dhiksha | `evaluation_plan.md` (35 scenarios, 6 dimensions, 4-phase execution plan), `tests/` (unit + integration test suite) |
+| **Evaluation & testing** | Dhiksha, Sai | `evaluation_plan.md` (35 scenarios, 6 dimensions, 4-phase execution plan), `tests/` (unit + integration test suite) |
 | **Documentation** | Smridhi, Tina | README, architecture diagram, Phase 2 docx |
