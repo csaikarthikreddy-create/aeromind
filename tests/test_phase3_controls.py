@@ -1,4 +1,5 @@
 import pytest
+from langgraph.checkpoint.memory import InMemorySaver
 
 from aeromind.agents.impl import build_default_runners
 from aeromind.agents.runner import AgentRunners
@@ -35,7 +36,7 @@ async def test_dg_lock_zeros_commit_when_not_accepted():
         )
 
     r = AgentRunners(clearpath=cp, loadiq=runners.loadiq, cargocomply=runners.cargocomply)
-    state = await run_orchestration(
+    state, interrupts = await run_orchestration(
         workflow_id="W-dg",
         event_id="E-dg",
         event_type=EventType.WEATHER_ALERT.value,
@@ -48,7 +49,9 @@ async def test_dg_lock_zeros_commit_when_not_accepted():
         },
         runners=r,
         session=None,
+        checkpointer=InMemorySaver(),
     )
+    assert interrupts is None
     msgs = " ".join(state.get("messages") or [])
     assert "dg_lock_blocked_commit" in msgs
     assert state.get("autonomous_commits") == 0
@@ -74,14 +77,16 @@ async def test_blast_radius_cap_second_wave(monkeypatch):
 
     base = build_default_runners()
     r = AgentRunners(clearpath=cp, loadiq=base.loadiq, cargocomply=base.cargocomply)
-    state = await g.run_orchestration(
+    state, interrupts = await g.run_orchestration(
         workflow_id="W-br2",
         event_id="E-br2",
         event_type=EventType.NOTAM_FLAG.value,
         payload={},
         runners=r,
         session=None,
+        checkpointer=InMemorySaver(),
     )
+    assert interrupts is None
     assert state.get("status") == "BLAST_RADIUS_CAP"
     assert state.get("blast_radius_halt") is True
 

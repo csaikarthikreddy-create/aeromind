@@ -1,0 +1,20 @@
+{
+  "event_type": "WEATHER_ALERT",
+  "payload": {
+    "origin_iata": "ORD",
+    "destination_iata": "FRA",
+    "flight_number": "AA100",
+    "awb_or_shipment_id": "AWB-016-12345675",
+    "manifest_item_ids": ["ULD-447121", "ULD-447122"],
+    "manifest_notes": "Pharma temp-controlled; priority connect at hub.",
+    "notam_text": "RWY 09L/27R CLSD 1200-1800Z DUE WIP — expect ground delays at departure.",
+    "autonomous_booking_ok": true,
+    "cargo_is_dg": false,
+    "reroute_new_country": false,
+    "force_escalation": false,
+    "zone2_open": false,
+    "shipper_doc_excerpt": "Shipper declares general cargo; lithium batteries Class 9 not present on this AWB.",
+    "rag_has_coverage": true,
+    "dg_lane_ok": true
+  }
+}

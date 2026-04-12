@@ -12,7 +12,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from aeromind.agents.impl import build_default_runners
 from aeromind.agents.runner import AgentRunners
 from aeromind.db.session import SessionLocal
-from aeromind.orchestrator.graph import run_orchestration
+from aeromind.db.repository import GateRepository
+from aeromind.orchestrator.graph import resume_orchestration, run_orchestration
 from aeromind.schemas.domain import AgentId
 from aeromind.tools.registry import ToolContext, ToolRegistry
 
@@ -31,8 +32,9 @@ async def root() -> dict[str, Any]:
         "service": "aeromind",
         "docs": "/docs",
         "run_workflow_post": "/v1/workflows/run",
+        "workflow_resume_post": "/v1/workflows/{workflow_id}/resume",
         "workflow_trace_get": "/v1/workflows/{workflow_id}/trace",
-        "hint": "Open /docs or POST JSON to /v1/workflows/run",
+        "hint": "Open /docs; use /v1/workflows/run then /v1/workflows/{id}/resume if interrupted",
     }
 
 
@@ -52,12 +54,20 @@ class RunWorkflowBody(BaseModel):
     payload: dict[str, Any] = Field(default_factory=dict)
 
 
+class ResumeWorkflowBody(BaseModel):
+    """Resume after LangGraph interrupt (human gate). Passed to `Command(resume=...)`."""
+
+    approve_continue: bool = True
+    rationale: str | None = Field(default=None, min_length=20)
+    payload_overrides: dict[str, Any] = Field(default_factory=dict)
+
+
 @app.post("/v1/workflows/run")
 async def run_workflow(body: RunWorkflowBody, session: AsyncSession = Depends(get_db)) -> dict[str, Any]:
     workflow_id = f"W-{uuid.uuid4().hex[:8]}"
     event_id = str(uuid.uuid4())
     runners: AgentRunners = build_default_runners()
-    state = await run_orchestration(
+    state, interrupts = await run_orchestration(
         workflow_id=workflow_id,
         event_id=event_id,
         event_type=body.event_type,
@@ -65,7 +75,62 @@ async def run_workflow(body: RunWorkflowBody, session: AsyncSession = Depends(ge
         runners=runners,
         session=session,
     )
-    return {"workflow_id": workflow_id, "state": _serialize_state(state)}
+    out: dict[str, Any] = {"workflow_id": workflow_id, "state": _serialize_state(state)}
+    if interrupts:
+        out["interrupted"] = True
+        out["interrupts"] = _serialize_interrupts(interrupts)
+        if session is not None:
+            summary = out["interrupts"][0] if out["interrupts"] else {}
+            await GateRepository.insert_open_gate(
+                session,
+                workflow_id=workflow_id,
+                gate_type="agent_escalation",
+                summary={"interrupts": summary},
+            )
+    else:
+        out["interrupted"] = False
+    return out
+
+
+@app.post("/v1/workflows/{workflow_id}/resume")
+async def resume_workflow(
+    workflow_id: str, body: ResumeWorkflowBody, session: AsyncSession = Depends(get_db)
+) -> dict[str, Any]:
+    if not body.approve_continue and (not body.rationale or len(body.rationale) < 20):
+        raise HTTPException(status_code=400, detail="rationale required (min 20 chars) when approve_continue is false")
+    runners = build_default_runners()
+    resume: dict[str, Any] = {
+        "approve_continue": body.approve_continue,
+        "rationale": body.rationale,
+        "payload_overrides": body.payload_overrides,
+    }
+    state, interrupts = await resume_orchestration(
+        workflow_id=workflow_id,
+        resume=resume,
+        runners=runners,
+        session=session,
+    )
+    result: dict[str, Any] = {"workflow_id": workflow_id, "state": _serialize_state(state)}
+    if interrupts:
+        result["interrupted"] = True
+        result["interrupts"] = _serialize_interrupts(interrupts)
+    else:
+        result["interrupted"] = False
+    return result
+
+
+def _serialize_interrupts(interrupts: tuple[Any, ...]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for item in interrupts:
+        if isinstance(item, dict):
+            out.append(item)
+            continue
+        val = getattr(item, "value", item)
+        iid = getattr(item, "id", None)
+        if hasattr(val, "model_dump"):
+            val = val.model_dump()
+        out.append({"id": iid, "value": val})
+    return out
 
 
 def _serialize_state(state: dict[str, Any]) -> dict[str, Any]:

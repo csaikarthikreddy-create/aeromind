@@ -70,3 +70,24 @@ class AuditRepository:
         )
         await session.commit()
         return entry_hash
+
+
+class GateRepository:
+    @staticmethod
+    async def insert_open_gate(
+        session: AsyncSession,
+        *,
+        workflow_id: str,
+        gate_type: str,
+        summary: dict[str, Any],
+    ) -> None:
+        await session.execute(
+            text(
+                """
+                INSERT INTO human_gates (workflow_id, gate_type, status, summary)
+                VALUES (:wf, :gt, 'open', CAST(:summary AS JSONB))
+                """
+            ),
+            {"wf": workflow_id, "gt": gate_type, "summary": json.dumps(summary)},
+        )
+        await session.commit()

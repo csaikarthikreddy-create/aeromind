@@ -1,3 +1,3 @@
-from aeromind.orchestrator.graph import build_graph, run_orchestration, orchestrator_node
+from aeromind.orchestrator.graph import build_graph, orchestrator_node, resume_orchestration, run_orchestration
 
-__all__ = ["build_graph", "run_orchestration", "orchestrator_node"]
+__all__ = ["build_graph", "orchestrator_node", "resume_orchestration", "run_orchestration"]

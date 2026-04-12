@@ -4,17 +4,23 @@ import json
 import uuid
 from typing import Any, Literal
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, StateGraph
+from langgraph.types import Command, interrupt
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aeromind.agents.runner import AgentRunners, run_agent_tick
 from aeromind.config import settings
-from aeromind.db.repository import AuditRepository
+from aeromind.db.repository import AuditRepository, GateRepository
 from aeromind.judge.worker import run_judge_for_workflow
+from aeromind.schemas.agent_io import normalize_clearpath_handoff
 from aeromind.orchestrator.routing import first_agents_for_event, followon_after_clearpath
 from aeromind.orchestrator.state import OrchState
 from aeromind.schemas.domain import AgentId, EventType
+
+# LangGraph dynamic interrupt key (same as langgraph._internal._constants.INTERRUPT)
+INTERRUPT_KEY = "__interrupt__"
 
 
 def _event_type(value: str) -> EventType:
@@ -52,8 +58,8 @@ async def orchestrator_node(
     updates: dict[str, Any] = {}
     messages = list(state.get("messages") or [])
 
-    if state.get("open_human_gate") or state.get("blast_radius_halt"):
-        updates["status"] = state.get("status") or "PAUSED"
+    if state.get("blast_radius_halt"):
+        updates["status"] = state.get("status") or "BLAST_RADIUS_CAP"
         return updates
 
     workflow_id = state["workflow_id"]
@@ -85,7 +91,7 @@ async def orchestrator_node(
     if not pending:
         if event_type in (EventType.WEATHER_ALERT, EventType.NOTAM_FLAG):
             cp = results.get(AgentId.CLEARPATH.value)
-            handoff = (getattr(cp, "handoff", None) or {}) if cp else {}
+            handoff = normalize_clearpath_handoff(getattr(cp, "handoff", None)) if cp else {}
             if handoff.get("reroute_complete"):
                 need = [a.value for a in followon_after_clearpath(True)]
                 pending = [a for a in need if a not in completed]
@@ -145,10 +151,6 @@ async def orchestrator_node(
                 return updates
             auto_commits += new_commits
 
-        if getattr(out, "escalation_required", False):
-            updates["open_human_gate"] = True
-            updates["status"] = "AWAITING_HUMAN"
-
         if agent == AgentId.CARGOCOMPLY and getattr(out, "dg_accepted", False):
             dg_accepted = True
             updates["dg_accepted"] = True
@@ -156,10 +158,23 @@ async def orchestrator_node(
         if agent == AgentId.CLEARPATH and meta.get("reroute_complete"):
             reroute_complete_flag = True
             updates["reroute_complete"] = True
-            payload["reroute_handoff"] = getattr(out, "handoff", {}) or {}
+            payload["reroute_handoff"] = normalize_clearpath_handoff(getattr(out, "handoff", None))
 
         results[agent.value] = out
         completed.append(agent.value)
+
+        if getattr(out, "escalation_required", False):
+            updates["open_human_gate"] = True
+            updates["status"] = "AWAITING_HUMAN"
+            updates["interrupt_pending"] = True
+            updates["interrupt_context"] = {
+                "kind": "agent_escalation",
+                "workflow_id": workflow_id,
+                "agent_id": agent.value,
+                "escalation_reason": getattr(out, "escalation_reason", None),
+                "disruption_summary": getattr(out, "disruption_summary", None),
+            }
+            break
 
     if not updates.get("open_human_gate") and not updates.get("blast_radius_halt"):
         if event_type == EventType.NEW_BOOKING:
@@ -177,10 +192,64 @@ async def orchestrator_node(
     return updates
 
 
+async def hitl_node(state: OrchState) -> dict[str, Any]:
+    """Human-in-the-loop: pause after tick merged agent_results; resume applies approval."""
+    ctx = dict(state.get("interrupt_context") or {})
+    human_resume = interrupt(ctx)
+    if not isinstance(human_resume, dict):
+        human_resume = {"approve_continue": bool(human_resume)}
+    approved = bool(human_resume.get("approve_continue"))
+
+    updates: dict[str, Any] = {
+        "interrupt_pending": False,
+        "interrupt_context": {},
+    }
+    messages = list(state.get("messages") or [])
+    event_type = _event_type(state["event_type"])
+    payload = dict(state.get("payload") or {})
+    pending = list(state.get("pending") or [])
+    completed = list(state.get("completed") or [])
+
+    if approved:
+        updates["open_human_gate"] = False
+        updates["status"] = "OPEN"
+        payload.update(dict(human_resume.get("payload_overrides") or {}))
+        updates["payload"] = payload
+        if event_type in (EventType.WEATHER_ALERT, EventType.NOTAM_FLAG):
+            for aid in followon_after_clearpath(True):
+                if aid.value not in completed:
+                    pending.append(aid.value)
+        messages.append("human_resume:approved")
+    else:
+        updates["open_human_gate"] = False
+        updates["status"] = "CLOSED_ESCALATION"
+        messages.append("human_resume:denied")
+
+    updates["pending"] = pending
+    updates["messages"] = messages
+    return updates
+
+
+def route_after_tick(state: OrchState) -> Literal["tick", "hitl", "end"]:
+    if state.get("blast_radius_halt"):
+        return "end"
+    if state.get("interrupt_pending"):
+        return "hitl"
+    if route_should_continue(state) == "continue":
+        return "tick"
+    return "end"
+
+
+def route_after_hitl(state: OrchState) -> Literal["tick", "end"]:
+    if state.get("status") == "CLOSED_ESCALATION":
+        return "end"
+    return "tick"
+
+
 def route_should_continue(state: OrchState) -> Literal["continue", "finish"]:
-    if state.get("open_human_gate") or state.get("blast_radius_halt"):
+    if state.get("blast_radius_halt"):
         return "finish"
-    if state.get("status") in ("CLOSED_CLEAN",):
+    if state.get("status") in ("CLOSED_CLEAN", "CLOSED_ESCALATION"):
         return "finish"
 
     evt = state.get("event_type")
@@ -190,7 +259,7 @@ def route_should_continue(state: OrchState) -> Literal["continue", "finish"]:
     if evt in (EventType.WEATHER_ALERT.value, EventType.NOTAM_FLAG.value):
         if AgentId.CLEARPATH.value in completed:
             cp = results.get(AgentId.CLEARPATH.value)
-            handoff = (getattr(cp, "handoff", None) or {}) if cp else {}
+            handoff = normalize_clearpath_handoff(getattr(cp, "handoff", None)) if cp else {}
             if handoff.get("reroute_complete"):
                 if AgentId.LOADIQ.value not in completed or AgentId.CARGOCOMPLY.value not in completed:
                     return "continue"
@@ -215,48 +284,52 @@ def build_graph(runners: AgentRunners, session: AsyncSession | None) -> StateGra
         return await orchestrator_node(s, runners=runners, session=session)
 
     graph.add_node("tick", tick_fn)
+    graph.add_node("hitl", hitl_node)
     graph.set_entry_point("tick")
     graph.add_conditional_edges(
         "tick",
-        route_should_continue,
-        {"continue": "tick", "finish": END},
+        route_after_tick,
+        {"tick": "tick", "hitl": "hitl", "end": END},
+    )
+    graph.add_conditional_edges(
+        "hitl",
+        route_after_hitl,
+        {"tick": "tick", "end": END},
     )
     return graph
 
 
-async def run_orchestration(
+def _compile_app(
+    runners: AgentRunners,
+    session: AsyncSession | None,
+    checkpointer: BaseCheckpointSaver,
+) -> Any:
+    graph = build_graph(runners, session)
+    return graph.compile(checkpointer=checkpointer)
+
+
+def _thread_config(workflow_id: str) -> dict[str, Any]:
+    return {"configurable": {"thread_id": workflow_id}}
+
+
+def _unwrap_ainvoke_result(result: Any) -> tuple[OrchState, tuple[Any, ...] | None]:
+    """Return (state, interrupts) where interrupts is None if the run finished normally."""
+    if isinstance(result, dict) and INTERRUPT_KEY in result:
+        interrupts = result[INTERRUPT_KEY]
+        clean = {k: v for k, v in result.items() if k != INTERRUPT_KEY}
+        return clean, interrupts if interrupts else None
+    return result, None
+
+
+async def _post_run_side_effects(
     *,
+    session: AsyncSession | None,
     workflow_id: str,
     event_id: str,
     event_type: str,
     payload: dict[str, Any],
-    runners: AgentRunners,
-    session: AsyncSession | None = None,
-) -> OrchState:
-    graph = build_graph(runners, session)
-    app = graph.compile()
-
-    init: OrchState = {
-        "workflow_id": workflow_id,
-        "event_id": event_id,
-        "event_type": event_type,
-        "payload": payload,
-        "pending": [],
-        "completed": [],
-        "agent_results": {},
-        "reroute_complete": bool(payload.get("reroute_complete")),
-        "dg_accepted": bool(payload.get("dg_accepted")),
-        "cargo_is_dg_bool": bool(payload.get("cargo_is_dg")),
-        "reroute_new_country": bool(payload.get("reroute_new_country")),
-        "open_human_gate": False,
-        "blast_radius_halt": False,
-        "status": "OPEN",
-        "autonomous_commits": 0,
-        "messages": [],
-    }
-
-    out_state: OrchState = await app.ainvoke(init)
-
+    out_state: OrchState,
+) -> None:
     if session and out_state.get("status") == "CLOSED_CLEAN":
         await AuditRepository.append_entry(
             session,
@@ -272,4 +345,87 @@ async def run_orchestration(
             trace={"payload": payload},
             agent_results=dict(out_state.get("agent_results") or {}),
         )
-    return out_state
+
+
+async def run_orchestration(
+    *,
+    workflow_id: str,
+    event_id: str,
+    event_type: str,
+    payload: dict[str, Any],
+    runners: AgentRunners,
+    session: AsyncSession | None = None,
+    checkpointer: BaseCheckpointSaver | None = None,
+) -> tuple[OrchState, tuple[Any, ...] | None]:
+    """Run workflow; returns (state, interrupts_or_none). interrupts set when HITL pause."""
+    from aeromind.orchestrator.checkpointing import get_checkpointer
+
+    cp = checkpointer or get_checkpointer()
+    app = _compile_app(runners, session, cp)
+
+    init: OrchState = {
+        "workflow_id": workflow_id,
+        "event_id": event_id,
+        "event_type": event_type,
+        "payload": payload,
+        "pending": [],
+        "completed": [],
+        "agent_results": {},
+        "reroute_complete": bool(payload.get("reroute_complete")),
+        "dg_accepted": bool(payload.get("dg_accepted")),
+        "cargo_is_dg_bool": bool(payload.get("cargo_is_dg")),
+        "reroute_new_country": bool(payload.get("reroute_new_country")),
+        "open_human_gate": False,
+        "interrupt_pending": False,
+        "interrupt_context": {},
+        "blast_radius_halt": False,
+        "status": "OPEN",
+        "autonomous_commits": 0,
+        "messages": [],
+    }
+
+    raw = await app.ainvoke(init, _thread_config(workflow_id))
+    out_state, interrupts = _unwrap_ainvoke_result(raw)
+
+    if interrupts is None:
+        await _post_run_side_effects(
+            session=session,
+            workflow_id=workflow_id,
+            event_id=event_id,
+            event_type=event_type,
+            payload=payload,
+            out_state=out_state,
+        )
+    return out_state, interrupts
+
+
+async def resume_orchestration(
+    *,
+    workflow_id: str,
+    resume: dict[str, Any],
+    runners: AgentRunners,
+    session: AsyncSession | None = None,
+    checkpointer: BaseCheckpointSaver | None = None,
+) -> tuple[OrchState, tuple[Any, ...] | None]:
+    """Resume after `interrupt()` using the same thread_id as workflow_id."""
+    from aeromind.orchestrator.checkpointing import get_checkpointer
+
+    cp = checkpointer or get_checkpointer()
+    app = _compile_app(runners, session, cp)
+    cmd = Command(resume=resume)
+    raw = await app.ainvoke(cmd, _thread_config(workflow_id))
+    out_state, interrupts = _unwrap_ainvoke_result(raw)
+
+    if interrupts is None:
+        ev = out_state.get("event_id") or ""
+        et = out_state.get("event_type") or ""
+        pl = dict(out_state.get("payload") or {})
+        await _post_run_side_effects(
+            session=session,
+            workflow_id=workflow_id,
+            event_id=str(ev),
+            event_type=str(et),
+            payload=pl,
+            out_state=out_state,
+        )
+    return out_state, interrupts

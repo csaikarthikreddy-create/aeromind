@@ -18,6 +18,8 @@ class OrchState(TypedDict, total=False):
     cargo_is_dg_bool: bool
     reroute_new_country: bool
     open_human_gate: bool
+    interrupt_pending: bool
+    interrupt_context: dict[str, Any]
     blast_radius_halt: bool
     status: str
     autonomous_commits: int

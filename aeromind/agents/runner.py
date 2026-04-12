@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
-from aeromind.schemas.agent_io import CargoComplyOutput, ClearPathOutput, LoadIQOutput
+from aeromind.schemas.agent_io import CargoComplyOutput, ClearPathOutput, LoadIQOutput, normalize_clearpath_handoff
 from aeromind.schemas.domain import AgentId
 
 
@@ -34,7 +34,7 @@ async def run_agent_tick(
         )
         if out.booking_commit_requested:
             meta["autonomous_commit"] = 1
-        meta["reroute_complete"] = bool(out.handoff.get("reroute_complete"))
+        meta["reroute_complete"] = bool(normalize_clearpath_handoff(out.handoff).get("reroute_complete"))
         return agent, out, meta
 
     if agent == AgentId.LOADIQ:

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="[Your Name]" />
+  <meta name="dcterms.date" content="2026-04-12" />
+  <title>AeroMind Phase 2 (Track A)</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">AeroMind Phase 2 (Track A)</h1>
+<p class="subtitle">Agentic AI — Concrete Design, Partial
+Implementation, Evaluation &amp; Governance</p>
+<p class="author">[Your Name]</p>
+<p class="date">April 12, 2026</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#executive-summary" id="toc-executive-summary">Executive
+summary</a></li>
+<li><a href="#architecture-diagram" id="toc-architecture-diagram">1.
+Architecture diagram</a>
+<ul>
+<li><a href="#figure-logical-architecture-mermaid"
+id="toc-figure-logical-architecture-mermaid">1.1 Figure — logical
+architecture (Mermaid)</a></li>
+<li><a href="#print-friendly-architecture-same-system"
+id="toc-print-friendly-architecture-same-system">1.2 Print-friendly
+architecture (same system)</a></li>
+</ul></li>
+<li><a href="#role-definitions" id="toc-role-definitions">2. Role
+definitions</a></li>
+<li><a href="#coordination-logic" id="toc-coordination-logic">3.
+Coordination logic</a></li>
+<li><a href="#tools-memory-and-data-design"
+id="toc-tools-memory-and-data-design">4. Tools, memory, and data
+design</a>
+<ul>
+<li><a href="#tools" id="toc-tools">4.1 Tools</a></li>
+<li><a href="#memory" id="toc-memory">4.2 Memory</a></li>
+<li><a href="#data-stores-postgresql"
+id="toc-data-stores-postgresql">4.3 Data stores (PostgreSQL)</a></li>
+</ul></li>
+<li><a href="#prototype-partial-build-track-a"
+id="toc-prototype-partial-build-track-a">5. Prototype / partial build
+(Track A)</a>
+<ul>
+<li><a href="#what-is-implemented" id="toc-what-is-implemented">5.1 What
+is implemented</a></li>
+<li><a href="#how-to-run-developer" id="toc-how-to-run-developer">5.2
+How to run (developer)</a></li>
+<li><a href="#sample-interaction-trace-walkthrough-illustrative"
+id="toc-sample-interaction-trace-walkthrough-illustrative">5.3 Sample
+interaction trace / walkthrough (illustrative)</a></li>
+</ul></li>
+<li><a
+href="#why-this-architecture-is-better-than-a-simpler-alternative-track-a"
+id="toc-why-this-architecture-is-better-than-a-simpler-alternative-track-a">6.
+Why this architecture is better than a simpler alternative (Track
+A)</a></li>
+<li><a href="#evaluation-plan" id="toc-evaluation-plan">7. Evaluation
+plan</a></li>
+<li><a href="#risk-and-governance-plan"
+id="toc-risk-and-governance-plan">8. Risk and governance plan</a></li>
+<li><a href="#short-contribution-update"
+id="toc-short-contribution-update">9. Short contribution update</a></li>
+<li><a href="#appendix-a-file-references-implementation"
+id="toc-appendix-a-file-references-implementation">Appendix A — File
+references (implementation)</a></li>
+</ul>
+</nav>
+<h1 id="executive-summary">Executive summary</h1>
+<p><strong>AeroMind</strong> is a multi-agent air-cargo operations
+prototype: specialized agents (LoadIQ, ClearPath, CargoComply) run under
+a <strong>LangGraph</strong> orchestrator with <strong>tool
+allowlists</strong>, <strong>blast-radius limits</strong>,
+<strong>dangerous-goods (DG) locks</strong>, and
+<strong>human-in-the-loop (HITL)</strong> interrupts exposed via a
+<strong>FastAPI</strong> service. This document satisfies Phase 2
+deliverables for <strong>Track A</strong>: architecture, roles,
+coordination, tools/memory/data, prototype evidence with a sample trace,
+evaluation plan, risk and governance, contribution update, and rationale
+for this design over a simpler single-LLM alternative.</p>
+<hr />
+<h1 id="architecture-diagram">1. Architecture diagram</h1>
+<h2 id="figure-logical-architecture-mermaid">1.1 Figure — logical
+architecture (Mermaid)</h2>
+<blockquote>
+<p><em>For PDF export: if Mermaid does not render, use the
+print-friendly outline in §1.2.</em></p>
+</blockquote>
+<pre class="mermaid"><code>flowchart TB
+  subgraph Client[&quot;Client / Integrations&quot;]
+    API[(&quot;FastAPI — /v1/workflows/*&quot;)]
+  end
+
+  subgraph Orch[&quot;Orchestration — LangGraph&quot;]
+    TICK[&quot;Node: tick — orchestrator_node&quot;]
+    HITL[&quot;Node: hitl — human interrupt + resume&quot;]
+    ROUTE{{&quot;route_after_tick / route_after_hitl&quot;}}
+    TICK --&gt; ROUTE
+    ROUTE --&gt;|continue| TICK
+    ROUTE --&gt;|human gate| HITL
+    HITL --&gt;|approved / denied| ROUTE
+    ROUTE --&gt;|end| END((END))
+  end
+
+  subgraph Agents[&quot;Domain agents&quot;]
+    CP[ClearPath]
+    LQ[LoadIQ]
+    CC[CargoComply]
+  end
+
+  subgraph Tools[&quot;ToolRegistry + allowlist&quot;]
+    TL[&quot;Per-agent tool allowlist\nenforce_allowlist()&quot;]
+  end
+
+  subgraph Data[&quot;Persistence&quot;]
+    PG[(&quot;PostgreSQL — workflows,\norchestrator_events, human_gates,\naudit_log, governance_violations,\nregulatory_chunks + vectors&quot;)]
+    CP_SQL[(&quot;LangGraph checkpointer\n(memory or SQLite)&quot;)]
+  end
+
+  API --&gt; TICK
+  TICK --&gt; CP
+  TICK --&gt; LQ
+  TICK --&gt; CC
+  CP --&gt; TL
+  LQ --&gt; TL
+  CC --&gt; TL
+  TICK --&gt; PG
+  API --&gt; PG
+  TICK --&gt; CP_SQL</code></pre>
+<h2 id="print-friendly-architecture-same-system">1.2 Print-friendly
+architecture (same system)</h2>
+<ol type="1">
+<li><strong>API layer</strong> — <code>POST /v1/workflows/run</code>
+starts a workflow; <code>POST /v1/workflows/{id}/resume</code> resumes
+after HITL; <code>GET /v1/workflows/{id}/trace</code> returns audit rows
+for a walkthrough.</li>
+<li><strong>Orchestration</strong> — Compiled
+<strong>StateGraph</strong>: <code>tick</code> runs routing + one wave
+of agents; conditional edges send execution to <code>hitl</code> on
+escalation, loop <code>tick</code>, or <strong>END</strong> on terminal
+status (clean close, escalation deny, blast-radius halt).</li>
+<li><strong>Agents</strong> — <strong>ClearPath</strong> (disruption /
+reroute), <strong>LoadIQ</strong> (weight &amp; balance / load),
+<strong>CargoComply</strong> (compliance / sanctions / docs). Each
+receives workflow state slices and returns structured outputs
+(Pydantic).</li>
+<li><strong>Governance</strong> — <strong>ToolRegistry</strong> maps
+tool names to callables and enforces a <strong>per-agent
+allowlist</strong> plus DG, zone, and blast-radius rules; violations log
+to <code>governance_violations</code>.</li>
+<li><strong>Data</strong> — Operational tables (<code>workflows</code>,
+<code>orchestrator_events</code>, <code>human_gates</code>,
+<code>audit_log</code>, …) plus optional <strong>pgvector</strong>
+<code>regulatory_chunks</code> for RAG-backed <code>rag_search</code>;
+graph state is checkpointed per <code>workflow_id</code> thread.</li>
+</ol>
+<hr />
+<h1 id="role-definitions">2. Role definitions</h1>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 27%" />
+<col style="width: 28%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th>Role / component</th>
+<th>Primary inputs</th>
+<th>Primary outputs</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FastAPI service</strong></td>
+<td>HTTP JSON: <code>event_type</code>, <code>payload</code>; resume:
+<code>approve_continue</code>, <code>rationale</code>,
+<code>payload_overrides</code></td>
+<td><code>workflow_id</code>, serialized <code>state</code>,
+<code>interrupted</code> + interrupt payloads</td>
+<td>Opens a DB row on interrupt (<code>human_gates</code>).</td>
+</tr>
+<tr>
+<td><strong>Router</strong> (<code>first_agents_for_event</code>,
+<code>followon_after_clearpath</code>)</td>
+<td><code>EventType</code>; flags
+e.g. <code>manifest_cargo_type_changed</code>,
+<code>reroute_complete</code></td>
+<td>Ordered list of <code>AgentId</code> to run first or after
+ClearPath</td>
+<td>Declarative routing table for “who runs when.”</td>
+</tr>
+<tr>
+<td><strong>Orchestrator node</strong>
+(<code>orchestrator_node</code>)</td>
+<td><code>OrchState</code>: <code>workflow_id</code>,
+<code>event_type</code>, <code>payload</code>, <code>pending</code>,
+<code>completed</code>, <code>agent_results</code>, gates, counters</td>
+<td>Updated state: next <code>pending</code>, <code>completed</code>,
+<code>agent_results</code>, <code>status</code>, <code>messages</code>,
+halt flags</td>
+<td>Runs one wave; applies blast-radius and DG orchestration rules.</td>
+</tr>
+<tr>
+<td><strong>ClearPath agent</strong></td>
+<td>Payload with NOTAM/weather context (sanitized), booking hints</td>
+<td><code>ClearPathOutput</code> + <code>handoff</code>
+(e.g. <code>reroute_complete</code>)</td>
+<td>May set <code>escalation_required</code> → HITL.</td>
+</tr>
+<tr>
+<td><strong>LoadIQ agent</strong></td>
+<td>Payload + prior agent results</td>
+<td><code>LoadIQOutput</code> (load/ULD placement, etc.)</td>
+<td>Tools restricted to LOADIQ allowlist.</td>
+</tr>
+<tr>
+<td><strong>CargoComply agent</strong></td>
+<td>Payload + compliance context</td>
+<td><code>CargoComplyOutput</code>; may set
+<code>dg_accepted</code></td>
+<td>Tools restricted; no direct <code>booking_write</code>.</td>
+</tr>
+<tr>
+<td><strong>HITL node</strong> (<code>hitl_node</code>)</td>
+<td>LangGraph <code>interrupt()</code> payload; human resume dict</td>
+<td>Clears interrupt, updates <code>payload</code>, sets
+<code>pending</code> for follow-on or closes</td>
+<td>Deny → <code>CLOSED_ESCALATION</code>.</td>
+</tr>
+<tr>
+<td><strong>ToolRegistry</strong></td>
+<td><code>ToolContext</code> (workflow, agent, zone flags, DG, commit
+counts, cap)</td>
+<td>Tool result or <code>PermissionError</code></td>
+<td>Logs violations on deny.</td>
+</tr>
+<tr>
+<td><strong>Audit / trace</strong></td>
+<td>Workflow id</td>
+<td><code>audit_log</code> rows via GET trace</td>
+<td>Supports evaluation and post-hoc review.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="coordination-logic">3. Coordination logic</h1>
+<ul>
+<li><strong>Who starts:</strong> On an empty
+<code>pending</code>/<code>completed</code>, the orchestrator sets the
+first wave using <strong><code>first_agents_for_event</code></strong>.
+Examples: <code>WEATHER_ALERT</code> / <code>NOTAM_FLAG</code> →
+<strong>ClearPath</strong> first; <code>NEW_BOOKING</code> →
+<strong>LoadIQ</strong> and <strong>CargoComply</strong> in parallel (as
+encoded in routing).</li>
+<li><strong>Handoffs:</strong> When ClearPath finishes with a normalized
+handoff indicating <strong><code>reroute_complete</code></strong>,
+follow-on agents (<strong>LoadIQ</strong>, <strong>CargoComply</strong>)
+are scheduled (<code>followon_after_clearpath</code> and orchestrator
+follow-up logic). Agent outputs are merged into
+<code>agent_results</code> for downstream ticks.</li>
+<li><strong>What happens next:</strong> After each tick,
+<strong><code>route_after_tick</code></strong> chooses:
+<strong>END</strong> if blast-radius halt; <strong>hitl</strong> if
+<code>interrupt_pending</code> (e.g. escalation); else
+<strong>tick</strong> if
+<strong><code>route_should_continue</code></strong> returns continue
+(e.g. weather path not fully complete), else <strong>END</strong>.</li>
+<li><strong>Human intervention:</strong> If an agent sets
+<strong><code>escalation_required</code></strong>, state moves to
+<strong><code>AWAITING_HUMAN</code></strong>, an interrupt is raised,
+and the API records an open gate. The operator calls
+<strong><code>/resume</code></strong> with approval/denial and optional
+<strong><code>payload_overrides</code></strong>.
+<strong><code>hitl_node</code></strong> applies approval (re-open
+routing, enqueue follow-on where defined) or denial
+(<strong><code>CLOSED_ESCALATION</code></strong>).</li>
+<li><strong>Stopping:</strong> Success path →
+<strong><code>CLOSED_CLEAN</code></strong> when required agents complete
+per event semantics. Failure/stop paths →
+<strong><code>CLOSED_ESCALATION</code></strong> (human deny),
+<strong><code>BLAST_RADIUS_CAP</code></strong> (too many autonomous
+commits), or tool-level <strong>PermissionError</strong> with governance
+logging.</li>
+</ul>
+<hr />
+<h1 id="tools-memory-and-data-design">4. Tools, memory, and data
+design</h1>
+<h2 id="tools">4.1 Tools</h2>
+<ul>
+<li><strong>Registry pattern:</strong> Each tool name maps to a
+callable; <strong><code>ToolRegistry.call</code></strong> enforces
+<strong><code>ALLOWLIST</code></strong> per <code>AgentId</code>
+(e.g. ClearPath: <code>weather_fetch</code>, <code>notam_fetch</code>,
+<code>booking_read</code>/<code>booking_write</code>,
+<code>route_optimize</code>, <code>shipper_notify</code>; LoadIQ:
+<code>aircraft_db_lookup</code>, <code>weight_balance_check</code>, …;
+CargoComply: <code>rag_search</code>, <code>sanctions_check</code>,
+…).</li>
+<li><strong>Policy hooks:</strong>
+<strong><code>enforce_allowlist</code></strong> blocks disallowed tools,
+<strong>crew notify</strong> under zone lock, <strong>DG + new
+country</strong> without acceptance, <strong>CargoComply</strong>
+booking writes, and <strong>blast-radius</strong> caps on high-impact
+writes — with <strong><code>governance_violations</code></strong>
+rows.</li>
+</ul>
+<h2 id="memory">4.2 Memory</h2>
+<ul>
+<li><strong>Short-term / workflow memory:</strong> LangGraph
+<strong><code>OrchState</code></strong> plus
+<strong>checkpointer</strong> (config: <code>memory</code> or SQLite
+path) keyed by <strong><code>thread_id = workflow_id</code></strong> —
+supports resumable runs and HITL.</li>
+<li><strong>Long-term / retrieval:</strong> PostgreSQL
+<strong><code>regulatory_chunks</code></strong> with
+<strong>embeddings</strong> (pgvector) for
+<strong><code>rag_search</code></strong>-style compliance grounding
+(prototype data load dependent).</li>
+</ul>
+<h2 id="data-stores-postgresql">4.3 Data stores (PostgreSQL)</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workflows</code></td>
+<td>Workflow metadata and counters</td>
+</tr>
+<tr>
+<td><code>orchestrator_events</code></td>
+<td>Correlated orchestration events (JSONB)</td>
+</tr>
+<tr>
+<td><code>agent_runs</code></td>
+<td>Optional per-agent IO history</td>
+</tr>
+<tr>
+<td><code>human_gates</code></td>
+<td>Open/resolved human approvals</td>
+</tr>
+<tr>
+<td><code>audit_log</code></td>
+<td>Trace for GET <code>/v1/workflows/{id}/trace</code></td>
+</tr>
+<tr>
+<td><code>governance_violations</code></td>
+<td>Denied tool attempts with detail JSON</td>
+</tr>
+<tr>
+<td><code>injection_attempts</code></td>
+<td>Sanitization / injection logging</td>
+</tr>
+<tr>
+<td><code>llm_judge_evaluations</code></td>
+<td>Judge / review records</td>
+</tr>
+<tr>
+<td><code>regulatory_chunks</code></td>
+<td>RAG corpus + vectors</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="prototype-partial-build-track-a">5. Prototype / partial build
+(Track A)</h1>
+<h2 id="what-is-implemented">5.1 What is implemented</h2>
+<ul>
+<li>Runnable <strong>FastAPI</strong> app
+(<code>aeromind.api.main</code>) with <strong>run</strong>,
+<strong>resume</strong>, <strong>trace</strong>, gates, governance
+endpoints.</li>
+<li><strong>LangGraph</strong> graph with
+<strong><code>tick</code></strong> / <strong><code>hitl</code></strong>
+and checkpointed execution (<code>aeromind.orchestrator.graph</code>,
+<code>checkpointing</code>).</li>
+<li><strong>Three agents</strong> with structured IO and
+<strong>Gemini</strong> JSON generation when API key present;
+deterministic fallbacks for routing continuity.</li>
+<li><strong>Tool allowlist</strong> and <strong>violation
+logging</strong>; <strong>blast-radius</strong> and <strong>DG</strong>
+orchestration rules.</li>
+</ul>
+<h2 id="how-to-run-developer">5.2 How to run (developer)</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># From repo root; ensure PostgreSQL matches AEROMIND_DATABASE_URL and schema applied (aeromind/db/sql/001_init.sql)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uvicorn</span> aeromind.api.main:app <span class="at">--reload</span> <span class="at">--host</span> 0.0.0.0 <span class="at">--port</span> 8000</span></code></pre></div>
+<h2 id="sample-interaction-trace-walkthrough-illustrative">5.3 Sample
+interaction trace / walkthrough (illustrative)</h2>
+<p><strong>Step 1 — Start workflow (weather alert)</strong></p>
+<pre class="http"><code>POST /v1/workflows/run
+Content-Type: application/json
+
+{
+  &quot;event_type&quot;: &quot;WEATHER_ALERT&quot;,
+  &quot;payload&quot;: {
+    &quot;origin_iata&quot;: &quot;JFK&quot;,
+    &quot;destination_iata&quot;: &quot;LHR&quot;,
+    &quot;flight_number&quot;: &quot;AB123&quot;,
+    &quot;awb_or_shipment_id&quot;: &quot;016-12345678&quot;,
+    &quot;notam_text&quot;: &quot;RWY 09L closed&quot;,
+    &quot;cargo_is_dg&quot;: false
+  }
+}</code></pre>
+<p><strong>Expected core flow:</strong> Response includes
+<code>workflow_id</code> and <code>state</code> with
+<code>pending</code> initially routing to <strong>ClearPath</strong>;
+after ticks, <code>completed</code> includes <code>CLEARPATH</code>,
+then <strong>LoadIQ</strong> / <strong>CargoComply</strong> when
+<code>reroute_complete</code> is true; final <code>status</code> may be
+<strong><code>CLOSED_CLEAN</code></strong> if no escalation.</p>
+<p><strong>Step 2 — If interrupted
+(<code>interrupted: true</code>)</strong></p>
+<pre class="http"><code>POST /v1/workflows/{workflow_id}/resume
+Content-Type: application/json
+
+{
+  &quot;approve_continue&quot;: true,
+  &quot;rationale&quot;: &quot;Ops approved reroute and documentation per SOP section 4.2 for this lane.&quot;,
+  &quot;payload_overrides&quot;: {}
+}</code></pre>
+<p><strong>Step 3 — Audit trace</strong></p>
+<pre class="http"><code>GET /v1/workflows/{workflow_id}/trace</code></pre>
+<p>Returns
+<code>{ "workflow_id": "...", "audit": [ ... rows from audit_log ... ] }</code>
+for submission evidence (redact secrets if sharing).</p>
+<p><em>Note:</em> Exact JSON depends on LLM output and DB state; attach
+a captured <strong>screenshot of <code>/docs</code></strong>,
+<strong>response bodies</strong>, or <strong>exported JSON</strong> as
+appendix for the grader.</p>
+<hr />
+<h1
+id="why-this-architecture-is-better-than-a-simpler-alternative-track-a">6.
+Why this architecture is better than a simpler alternative (Track
+A)</h1>
+<p>A <strong>single monolithic LLM</strong> with “all tools” would be
+simpler to wire but weaker for production-like cargo ops:</p>
+<ol type="1">
+<li><strong>Separation of concerns</strong> — Dedicated agents align
+with <strong>dispatch, network, and compliance</strong>
+responsibilities; prompts and tool sets stay smaller and easier to test
+than one omnibus agent.</li>
+<li><strong>Enforceable governance</strong> — A central
+<strong>ToolRegistry</strong> with <strong>per-role allowlists</strong>
+and <strong>deterministic rules</strong> (DG lock, blast radius) is
+auditable; a single LLM would need the same checks on every call path or
+risk inconsistent enforcement.</li>
+<li><strong>Explicit workflow state</strong> —
+<strong>LangGraph</strong> makes <strong>handoffs</strong>,
+<strong>HITL</strong>, and <strong>resumption</strong> first-class; a
+chat loop would reinvent persistence and ordering ad hoc.</li>
+<li><strong>Traceability</strong> — <strong>workflow_id</strong>-scoped
+<strong>audit_log</strong> and <strong>orchestrator_events</strong>
+support <strong>Track A</strong> evidence and post-incident review; a
+single-turn demo rarely produces comparable structure.</li>
+<li><strong>Operational realism</strong> — <strong>Event-type
+routing</strong> matches how ops systems react to <strong>weather vs
+booking vs manifest</strong> events rather than one generic prompt.</li>
+</ol>
+<hr />
+<h1 id="evaluation-plan">7. Evaluation plan</h1>
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 14%" />
+<col style="width: 11%" />
+<col style="width: 27%" />
+<col style="width: 41%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Setup</th>
+<th>Expected behavior</th>
+<th>Success criteria / measures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td><strong>Happy path — weather</strong></td>
+<td><code>WEATHER_ALERT</code> with full O/D, NOTAM; Gemini enabled or
+fallback routes</td>
+<td>ClearPath completes with <code>reroute_complete</code>; LoadIQ +
+CargoComply run; <strong><code>CLOSED_CLEAN</code></strong></td>
+<td><code>state.status == CLOSED_CLEAN</code>; <code>completed</code>
+contains <code>CLEARPATH</code>, <code>LOADIQ</code>,
+<code>CARGOCOMPLY</code>; messages show routing</td>
+</tr>
+<tr>
+<td>E2</td>
+<td><strong>Escalation → HITL deny</strong></td>
+<td>Payload / agent behavior forcing
+<code>escalation_required</code></td>
+<td>Interrupt; resume with
+<strong><code>approve_continue: false</code></strong> and rationale ≥ 20
+chars</td>
+<td><strong><code>CLOSED_ESCALATION</code></strong>; gate resolved; no
+unauthorized commits</td>
+</tr>
+<tr>
+<td>E3</td>
+<td><strong>Escalation → HITL approve</strong></td>
+<td>Same interrupt</td>
+<td>Resume with
+<strong><code>approve_continue: true</code></strong></td>
+<td>Run continues; <code>interrupt_pending</code> false; follow-on or
+clean close per logic</td>
+</tr>
+<tr>
+<td>E4</td>
+<td><strong>Governance — disallowed tool</strong></td>
+<td><code>POST /v1/dev/tool-try?...</code> with CargoComply +
+<code>booking_write</code></td>
+<td>Registry raises <strong>PermissionError</strong></td>
+<td>API returns <code>allowed: false</code>; row in
+<strong><code>governance_violations</code></strong> with reason</td>
+</tr>
+<tr>
+<td>E5</td>
+<td><strong>Blast-radius cap</strong></td>
+<td>Configure low <code>AEROMIND_BLAST_RADIUS_CAP</code> or simulate
+commits</td>
+<td>Orchestrator sets <strong><code>BLAST_RADIUS_CAP</code></strong> /
+halt</td>
+<td><code>state.status</code> reflects cap;
+<code>blast_radius_halt</code> true; no further high-impact writes</td>
+</tr>
+<tr>
+<td>E6</td>
+<td><strong>DG lock (design)</strong></td>
+<td><code>cargo_is_dg: true</code>, reroute to new country,
+<code>dg_accepted: false</code>, ClearPath attempts
+<code>booking_write</code></td>
+<td><strong><code>DG_LOCK_BREACH</code></strong> / blocked commit
+path</td>
+<td>Violation or orchestration message
+<strong><code>dg_lock_blocked_commit</code></strong>; no unsafe
+write</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Measures:</strong> HTTP status codes; final serialized
+<code>state</code>; DB: <code>governance_violations</code>,
+<code>human_gates</code>, <code>audit_log</code> row counts; optional
+<strong><code>/v1/governance/metrics</code></strong> views when SQL
+views are applied.</p>
+<hr />
+<h1 id="risk-and-governance-plan">8. Risk and governance plan</h1>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 54%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation in prototype</th>
+<th>Residual risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unauthorized tool use</td>
+<td><strong>Allowlist</strong> + logged <strong>violations</strong></td>
+<td>Misconfigured allowlist in future agents</td>
+</tr>
+<tr>
+<td>Runaway autonomous changes</td>
+<td><strong>Blast-radius</strong> counter + halt</td>
+<td>Cap set too high for a given airline policy</td>
+</tr>
+<tr>
+<td>DG / cross-border errors</td>
+<td><strong>DG lock</strong> on <code>booking_write</code> without
+acceptance</td>
+<td>Incomplete payload from legacy systems</td>
+</tr>
+<tr>
+<td>Prompt injection via NOTAM/feed</td>
+<td><strong>sanitize_external_text</strong> + injection logging</td>
+<td>New attack surfaces in other channels</td>
+</tr>
+<tr>
+<td>Incorrect LLM JSON</td>
+<td>Pydantic schemas + fallbacks in ClearPath</td>
+<td>Edge cases still need monitoring</td>
+</tr>
+<tr>
+<td>Human bypass</td>
+<td>Resume requires <strong>rationale</strong> on deny; min length on
+some paths</td>
+<td>Policy enforcement outside API</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Governance artifacts:</strong>
+<code>governance_violations</code>, <code>orchestrator_events</code>,
+<code>audit_log</code>, optional
+<strong><code>llm_judge_evaluations</code></strong> and <strong>metrics
+views</strong> (<code>002_governance_views.sql</code>).</p>
+<hr />
+<h1 id="short-contribution-update">9. Short contribution update</h1>
+<p>This phase moved AeroMind from concept to a <strong>testable</strong>
+stack: a <strong>LangGraph</strong> orchestrator with
+<strong>HITL</strong>, <strong>three domain agents</strong>, a
+<strong>tool governance</strong> layer, and a <strong>FastAPI</strong>
+surface with <strong>trace</strong> support. Implemented pieces include
+routing by <strong>event type</strong>, <strong>checkpointed</strong>
+runs, <strong>PostgreSQL</strong> persistence for gates and audit, and
+<strong>evaluation hooks</strong> via governance endpoints. Partial or
+environment-dependent items include <strong>live carrier APIs</strong>
+(stubbed/simulated where noted), <strong>full RAG corpus</strong>
+population, and <strong>production</strong> checkpoint backend
+selection. Next steps: broaden automated tests for E1–E6, harden
+observability, and align blast/DG thresholds with airline SOPs.</p>
+<hr />
+<h1 id="appendix-a-file-references-implementation">Appendix A — File
+references (implementation)</h1>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Graph &amp; HITL</td>
+<td><code>aeromind/orchestrator/graph.py</code></td>
+</tr>
+<tr>
+<td>Routing</td>
+<td><code>aeromind/orchestrator/routing.py</code></td>
+</tr>
+<tr>
+<td>State</td>
+<td><code>aeromind/orchestrator/state.py</code></td>
+</tr>
+<tr>
+<td>Tools</td>
+<td><code>aeromind/tools/registry.py</code></td>
+</tr>
+<tr>
+<td>API</td>
+<td><code>aeromind/api/main.py</code></td>
+</tr>
+<tr>
+<td>Agents</td>
+<td><code>aeromind/agents/impl.py</code>, <code>runner.py</code></td>
+</tr>
+<tr>
+<td>Schema</td>
+<td><code>aeromind/schemas/domain.py</code>,
+<code>agent_io.py</code></td>
+</tr>
+<tr>
+<td>DB DDL</td>
+<td><code>aeromind/db/sql/001_init.sql</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>End of report — replace bracketed placeholders, attach captured
+trace JSON/screenshots, and export to PDF per
+<code>docs/build_phase2_pdf.md</code>.</em></p>
+</body>
+</html>

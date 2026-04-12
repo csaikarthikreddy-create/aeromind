@@ -10,6 +10,7 @@ dependencies = [
   "asyncpg>=0.29",
   "greenlet>=3.0",
   "langgraph>=0.2.40",
+  "langgraph-checkpoint-sqlite>=2.0.0",
   "google-genai>=1.0",
   "fastapi>=0.110",
   "uvicorn[standard]>=0.27",

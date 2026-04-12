@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +19,13 @@ class Settings(BaseSettings):
     timeout_loadiq_sec: float = 45.0
     timeout_clearpath_sec: float = 60.0
     timeout_cargocomply_sec: float = 90.0
+
+    # LangGraph HITL: only `memory` is supported with async nodes + ainvoke (see checkpointing.py)
+    checkpoint_backend: Literal["sqlite", "memory"] = "memory"
+    checkpoint_sqlite_path: str = ".aeromind/checkpoints.sqlite"
+
+    # Prototype: fetch Open-Meteo snippets for origin/destination IATA (see integrations/open_meteo.py)
+    open_meteo_enabled: bool = False
 
 
 settings = Settings()

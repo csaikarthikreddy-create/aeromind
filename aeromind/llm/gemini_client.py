@@ -27,6 +27,8 @@ class GeminiClient:
         from google.genai import types
 
         client = genai.Client(api_key=self.api_key)
+        # response_schema must not include JSON Schema additionalProperties (Gemini API rejects it).
+        # Avoid dict[str, Any] on Pydantic models used here.
         resp = await client.aio.models.generate_content(
             model=self.model,
             contents=[types.Content(role="user", parts=[types.Part.from_text(text=user)])],

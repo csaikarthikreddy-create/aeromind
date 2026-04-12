@@ -5,6 +5,22 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 
+class ClearPathHandoff(BaseModel):
+    """Structured handoff — avoids dict[str, Any] JSON schemas (Gemini rejects additionalProperties)."""
+
+    reroute_complete: bool = False
+    new_country: bool = False
+
+
+def normalize_clearpath_handoff(value: ClearPathHandoff | dict[str, Any] | None) -> dict[str, Any]:
+    """Normalize for code paths that expect a plain dict (.get('reroute_complete'))."""
+    if value is None:
+        return {}
+    if isinstance(value, dict):
+        return value
+    return value.model_dump()
+
+
 class RerouteOption(BaseModel):
     route_id: str
     description: str
@@ -19,7 +35,7 @@ class ClearPathOutput(BaseModel):
     selected_option_id: str | None = None
     booking_commit_requested: bool = False
     shipper_notified: bool = False
-    handoff: dict[str, Any] = Field(default_factory=dict)
+    handoff: ClearPathHandoff = Field(default_factory=ClearPathHandoff)
     escalation_required: bool = False
     escalation_reason: str | None = None
     ground_truth_ranked_for_judge: list[RerouteOption] = Field(default_factory=list)
