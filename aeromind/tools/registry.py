@@ -8,6 +8,9 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from aeromind.integrations.avwx import fetch_metar
+from aeromind.integrations.open_meteo import fetch_weather_detail
+from aeromind.integrations.rest_countries import fetch_country
 from aeromind.schemas.domain import AgentId
 
 
@@ -104,7 +107,11 @@ def enforce_allowlist(ctx: ToolContext, tool_name: str) -> tuple[bool, str | Non
 
 
 class ToolRegistry:
-    """Maps tool names to callables; wraps with allowlist enforcement."""
+    """Maps tool names to callables; wraps with allowlist enforcement.
+
+    Call ``build_real_tool_registry()`` to get a pre-populated instance that
+    registers the free real-world integrations (Open-Meteo, METAR, REST Countries).
+    """
 
     def __init__(self) -> None:
         self._fns: dict[str, Callable[..., Awaitable[Any] | Any]] = {}
@@ -136,3 +143,28 @@ class ToolRegistry:
         if hasattr(out, "__await__"):
             return await out
         return out
+
+
+def build_real_tool_registry() -> ToolRegistry:
+    """Return a ToolRegistry pre-populated with real free-API tool callables.
+
+    Tools registered:
+      weather_fetch        → Open-Meteo (ClearPath allowlist)
+      weight_balance_check → Aviation Weather METAR (LoadIQ allowlist)
+      sanctions_check      → REST Countries API (CargoComply allowlist)
+    """
+    reg = ToolRegistry()
+
+    async def weather_fetch(*, iata: str) -> dict[str, Any] | None:
+        return await fetch_weather_detail(iata)
+
+    async def weight_balance_check(*, iata: str) -> dict[str, Any] | None:
+        return await fetch_metar(iata)
+
+    async def sanctions_check(*, iata: str) -> dict[str, Any] | None:
+        return await fetch_country(iata)
+
+    reg.register("weather_fetch", weather_fetch)
+    reg.register("weight_balance_check", weight_balance_check)
+    reg.register("sanctions_check", sanctions_check)
+    return reg

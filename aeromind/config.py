@@ -24,8 +24,13 @@ class Settings(BaseSettings):
     checkpoint_backend: Literal["sqlite", "memory"] = "memory"
     checkpoint_sqlite_path: str = ".aeromind/checkpoints.sqlite"
 
-    # Prototype: fetch Open-Meteo snippets for origin/destination IATA (see integrations/open_meteo.py)
-    open_meteo_enabled: bool = False
+    # Real-world tool integrations (all free, no API key required)
+    # Open-Meteo: live weather at origin/destination — drives ClearPath escalation decisions
+    open_meteo_enabled: bool = True
+    # METAR from aviationweather.gov — drives LoadIQ weight_balance decisions
+    avwx_enabled: bool = True
+    # REST Countries — drives CargoComply compliance/DG decisions
+    rest_countries_enabled: bool = True
 
 
 settings = Settings()

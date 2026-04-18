@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroMind — Engineering Writeup</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+    :root {
+      --ink: #1a1a2e;
+      --muted: #4a5568;
+      --accent: #2b6cb0;
+      --accent-light: #ebf4ff;
+      --border: #e2e8f0;
+      --bg: #ffffff;
+      --highlight: #fffbeb;
+      --code-bg: #f7fafc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--ink);
+      background: var(--bg);
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 60px 48px 80px;
+    }
+
+    /* ── Cover ── */
+    .cover {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 40px;
+      margin-bottom: 52px;
+    }
+
+    .cover-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .cover h1 {
+      font-family: 'Inter', sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .cover-sub {
+      font-family: 'Merriweather', serif;
+      font-style: italic;
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 32px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .cover-meta span strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ── Sections ── */
+    section {
+      margin-bottom: 52px;
+    }
+
+    .section-number {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-family: 'Inter', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 28px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--ink);
+    }
+
+    /* ── Callout boxes ── */
+    .callout {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 16px 20px;
+      margin: 24px 0;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .callout-warn {
+      background: var(--highlight);
+      border-left: 4px solid #d69e2e;
+    }
+
+    /* ── Decision cards ── */
+    .decision-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .decision-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .decision-card .card-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .decision-card.build .card-label { color: #276749; }
+    .decision-card.buy  .card-label { color: #2b6cb0; }
+
+    .decision-card p {
+      font-size: 13.5px;
+      margin-bottom: 0;
+    }
+
+    /* ── Tradeoff table ── */
+    .tradeoff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin: 24px 0;
+    }
+
+    .tradeoff-table th {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      background: var(--code-bg);
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tradeoff-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .tradeoff-table tr:last-child td { border-bottom: none; }
+
+    /* ── Architecture block ── */
+    .arch-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px 28px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      line-height: 1.75;
+      margin: 24px 0;
+    }
+
+    .arch-block .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .flow-step .step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .flow-step .step-body strong {
+      color: var(--accent);
+    }
+
+    /* ── Hindsight items ── */
+    .hindsight-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+    }
+
+    .hindsight-item .hi-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .hindsight-item h4 {
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .hindsight-item p {
+      font-size: 13.5px;
+      margin-bottom: 0;
+    }
+
+    /* ── Closing ── */
+    .closing {
+      background: var(--code-bg);
+      border-radius: 10px;
+      padding: 30px 32px;
+      margin-top: 52px;
+    }
+
+    .closing p {
+      font-size: 14.5px;
+      line-height: 1.8;
+    }
+
+    /* ── Print / PDF ── */
+    @media print {
+      body { padding: 36px 40px; font-size: 13.5px; }
+      .decision-grid { grid-template-columns: 1fr 1fr; }
+      section { page-break-inside: avoid; }
+      h2 { page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════ COVER ══════════════════════════════════════════ -->
+  <div class="cover">
+    <div class="cover-label">Engineering Project Writeup</div>
+    <h1>AeroMind</h1>
+    <p class="cover-sub">A multi-agent system for real-time air cargo operations — how I built it, what I was thinking, and what I wish I'd done differently.</p>
+    <div class="cover-meta">
+      <span><strong>Author:</strong> Sai Karthik</span>
+      <span><strong>Stack:</strong> LangGraph · FastAPI · Gemini · PostgreSQL · Python</span>
+      <span><strong>Date:</strong> April 2026</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SECTION 1 ══════════════════════════════════════ -->
+  <section>
+    <div class="section-number">Section 01</div>
+    <h2>What the system does — and why it mattered to me</h2>
+
+    <p>Air cargo operations are genuinely chaotic. Weather closes a runway at JFK. A NOTAM flags a restricted airspace corridor over Iceland. A last-minute manifest change declares a shipment as dangerous goods. Each of these events triggers a cascade — rerouting decisions, load rebalancing, regulatory re-checks, crew notifications, updated documentation — and today, a lot of that coordination happens through phone calls, email chains, and manual lookups spread across three or four siloed teams.</p>
+
+    <p>AeroMind was my attempt to ask: <em>what would it look like if an AI system could handle that coordination reliably enough that a dispatcher could trust it to act, not just advise?</em></p>
+
+    <p>The system I built routes incoming operational events — weather alerts, NOTAM flags, new bookings, manifest changes — through a pipeline of three specialized agents:</p>
+
+    <ul style="margin: 0 0 16px 24px; line-height: 2;">
+      <li><strong>ClearPath</strong> — handles disruptions, rerouting, and shipper notification</li>
+      <li><strong>LoadIQ</strong> — manages weight-and-balance, ULD placement, and ground crew coordination</li>
+      <li><strong>CargoComply</strong> — handles dangerous goods acceptance, sanctions screening, and regulatory documentation</li>
+    </ul>
+
+    <p>Those agents run under a LangGraph orchestrator that knows the dependency chain: if ClearPath says "reroute complete," that's the signal for LoadIQ and CargoComply to pick up their pieces. If an agent decides something is beyond its authority, the whole workflow pauses and waits for a human to weigh in before anything gets committed.</p>
+
+    <p>Why did it matter? Because the alternative — a single monolithic LLM prompt saying "here's a weather alert, figure it out" — produces outputs that are hard to audit, impossible to govern, and terrifying to actually deploy in an environment where a wrong decision can ground aircraft or violate dangerous goods regulations. I wanted to build something that a real operations team could <em>actually</em> put in front of a regulator and explain.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════ SECTION 2 ══════════════════════════════════════ -->
+  <section>
+    <div class="section-number">Section 02</div>
+    <h2>My role and what I personally owned</h2>
+
+    <p>I built this project entirely on my own as part of my graduate coursework in Agentic AI. That means I was the one making every architectural decision, writing every line of code, and also the one who had to live with the consequences of each choice.</p>
+
+    <p>Specifically, I designed and implemented:</p>
+
+    <h3>The orchestration layer</h3>
+    <p>The LangGraph <code>StateGraph</code> with two nodes — <code>tick</code> (routing + agent execution) and <code>hitl</code> (human-in-the-loop interrupt/resume) — and the conditional edge logic that decides whether to loop, pause for a human, or close the workflow. Getting the state machine semantics right was the part that took the most iterations. LangGraph's <code>interrupt()</code> primitive is elegant in theory but the resume flow — where the graph reconstructs its position from a checkpointed thread ID — took careful thought to get working reliably.</p>
+
+    <h3>The governance layer</h3>
+    <p>The <code>ToolRegistry</code> and <code>ALLOWLIST</code> system, the blast-radius counter, the DG (dangerous goods) lock, and the violation logging to PostgreSQL. I wrote these from scratch because they encode business logic that no framework knows about — "CargoComply is never allowed to write bookings directly, period" is a policy decision, not a library function.</p>
+
+    <h3>The agent implementations</h3>
+    <p>Each agent can run in two modes: calling Gemini with a structured JSON schema when an API key is configured, or falling back to deterministic heuristic outputs for routing continuity during development. I wrote Pydantic schemas for each agent's output (<code>ClearPathOutput</code>, <code>LoadIQOutput</code>, <code>CargoComplyOutput</code>) and the GeminiClient wrapper that enforces structured JSON generation.</p>
+
+    <h3>The security controls</h3>
+    <p>The prompt injection filter (<code>sanitize_external_text</code>), the audit chain with SHA-256 hash linking, and the LLM-as-judge post-run evaluation. These came late in the project and honestly reflect lessons I learned about what "responsible AI deployment" actually requires in practice rather than theory.</p>
+
+    <h3>The API and persistence layer</h3>
+    <p>A FastAPI service exposing workflow run/resume/trace endpoints, async SQLAlchemy with PostgreSQL for operational state, and a separate SQLite/in-memory checkpointer for LangGraph's graph state. The database schema includes <code>governance_violations</code>, <code>human_gates</code>, <code>audit_log</code>, and optional <code>regulatory_chunks</code> with pgvector for RAG-backed compliance search.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════ SECTION 3 ══════════════════════════════════════ -->
+  <section>
+    <div class="section-number">Section 03</div>
+    <h2>Where I used existing tools — and why</h2>
+
+    <p>I'm not someone who believes in building everything from scratch. There are several places in this project where I deliberately chose to use a well-established framework rather than roll my own, and the reason was always the same: the framework gave me something I genuinely needed and couldn't reasonably replicate in the time I had.</p>
+
+    <div class="decision-grid">
+      <div class="decision-card buy">
+        <div class="card-label">Off the shelf</div>
+        <p><strong>LangGraph</strong> for orchestration. Workflow state, checkpointing, and resumable HITL interrupts are genuinely hard problems. LangGraph's <code>StateGraph</code> and <code>interrupt()</code> primitive gave me these for free — and more importantly, they gave me a mental model (directed graph with conditional edges) that maps directly to how I was thinking about the problem.</p>
+      </div>
+      <div class="decision-card buy">
+        <div class="card-label">Off the shelf</div>
+        <p><strong>FastAPI + Pydantic</strong> for the API and schema layer. I needed a typed, async HTTP surface with automatic OpenAPI docs, and Pydantic's model validation meant I could enforce the structure of every agent output at runtime rather than debugging malformed dicts at midnight.</p>
+      </div>
+      <div class="decision-card buy">
+        <div class="card-label">Off the shelf</div>
+        <p><strong>Google Gemini via google-genai</strong> as the LLM backend. The <code>response_schema</code> parameter in the API lets me pass a Pydantic model and get back guaranteed-valid structured JSON. This was a much better fit than post-processing free-form text and hoping it parsed.</p>
+      </div>
+      <div class="decision-card buy">
+        <div class="card-label">Off the shelf</div>
+        <p><strong>SQLAlchemy (async) + PostgreSQL</strong> for persistence. I needed JSONB columns, a transaction log, and optionally pgvector for embeddings. SQLAlchemy's async session model fit cleanly with the FastAPI dependency injection pattern and I didn't want to write raw asyncpg queries everywhere.</p>
+      </div>
+    </div>
+
+    <p>The common thread: I reached for a framework when the problem it solved was (a) well-understood, (b) would have taken me significantly longer to build correctly from scratch, and (c) didn't require me to embed custom business logic into the framework itself. The moment a framework started fighting me, I moved on.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════ SECTION 4 ══════════════════════════════════════ -->
+  <section>
+    <div class="section-number">Section 04</div>
+    <h2>Where I built from scratch — and why</h2>
+
+    <p>There are several pieces of AeroMind that I wrote myself from the ground up, and the reason is almost always the same: the logic I needed was domain-specific enough that no general-purpose library was going to capture it.</p>
+
+    <div class="decision-grid">
+      <div class="decision-card build">
+        <div class="card-label">Built from scratch</div>
+        <p><strong>ToolRegistry + ALLOWLIST enforcement.</strong> The rules here — "LoadIQ cannot call sanctions_check," "CargoComply cannot write bookings," "if DG cargo is being rerouted to a new country and DG hasn't been accepted yet, block the booking write" — are airline policy, not software patterns. I encoded them as a declarative frozenset per agent and a single <code>enforce_allowlist()</code> function with priority-ordered checks.</p>
+      </div>
+      <div class="decision-card build">
+        <div class="card-label">Built from scratch</div>
+        <p><strong>Blast-radius counter.</strong> The idea is simple: count how many "high-impact" writes (booking commits, crew notifications) have happened autonomously in a single workflow, and halt if that number exceeds a configured cap. No framework does this — it required threading a counter through <code>OrchState</code> and checking it in the orchestrator node before each commit-capable operation.</p>
+      </div>
+      <div class="decision-card build">
+        <div class="card-label">Built from scratch</div>
+        <p><strong>Prompt injection filter.</strong> NOTAM text, weather feed data, and shipper document excerpts all come from external sources and are fed into LLM prompts. I wrote a two-pass filter: a regex blocklist for known injection patterns ("ignore all prior instructions," "system:", etc.), a length cap, and a heuristic for anomalously long tokens. It's not bulletproof, but it's explicit and auditable.</p>
+      </div>
+      <div class="decision-card build">
+        <div class="card-label">Built from scratch</div>
+        <p><strong>SHA-256 audit chain.</strong> Each workflow produces a sequence of audit entries; each entry includes the SHA-256 hash of the previous entry, forming a tamper-evident chain. I wrote <code>hash_entry()</code> and <code>verify_chain()</code> from scratch. There are libraries for this but they're all overkill for what I needed — a simple append-only proof structure.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>The underlying principle:</strong> I built from scratch when the logic was expressing a decision about <em>this domain</em>, not a general engineering pattern. The DG lock isn't an "access control" pattern — it's a regulatory requirement about dangerous goods in international reroutes. Writing it in code made it explicit, testable, and explainable to a non-engineer reviewer.
+    </div>
+
+    <h3>The routing table — a deliberate choice</h3>
+    <p>The event routing in <code>routing.py</code> is intentionally simple: a set of <code>if/elif</code> branches mapping <code>EventType</code> to lists of agents. I considered using a more abstract rule engine or a data-driven config, but I landed on plain Python functions for a specific reason — <strong>clarity beats cleverness when the stakes are high.</strong> Anyone reading <code>first_agents_for_event</code> can immediately understand what starts for a <code>WEATHER_ALERT</code> versus a <code>NEW_BOOKING</code>. If I'd put this in YAML or a rule DSL, I'd be adding a layer of indirection to something that needs to be auditable and correct.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════ SECTION 5 ══════════════════════════════════════ -->
+  <section>
+    <div class="section-number">Section 05</div>
+    <h2>Tradeoffs I made</h2>
+
+    <table class="tradeoff-table">
+      <thead>
+        <tr>
+          <th>Decision</th>
+          <th>What I chose</th>
+          <th>What I gave up</th>
+          <th>Why I'm at peace with it</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Gemini-only LLM</strong></td>
+          <td>Single LLM provider with structured JSON response schema</td>
+          <td>Provider flexibility, fallback resilience</td>
+          <td>The structured output guarantee was worth the lock-in for a prototype. Adding OpenAI or Anthropic is an hour of work — not a redesign.</td>
+        </tr>
+        <tr>
+          <td><strong>Wave-based agent execution</strong></td>
+          <td>Agents run in sequential "waves" within a tick</td>
+          <td>True parallelism within a wave</td>
+          <td>The sequential model made state updates predictable and the DG-lock + blast-radius checks trivially correct. Parallel execution would have required locking around <code>auto_commits</code> and made debugging much harder.</td>
+        </tr>
+        <tr>
+          <td><strong>In-memory / SQLite checkpointer</strong></td>
+          <td>LangGraph checkpointer defaults to in-memory; SQLite available via config</td>
+          <td>Production-grade persistence of graph state between restarts</td>
+          <td>For a prototype and coursework context, this was the right call. The operational state (workflow rows, audit log) lives in PostgreSQL — the LangGraph checkpoint is only needed for HITL resume within a session.</td>
+        </tr>
+        <tr>
+          <td><strong>Heuristic fallbacks</strong></td>
+          <td>Agents fall back to deterministic outputs when no API key is set</td>
+          <td>Realistic LLM behavior in CI/offline testing</td>
+          <td>This let me test the orchestration logic, routing, and governance enforcement without burning API credits on every test run. The tradeoff is that tests don't catch LLM-specific failure modes — but those require a different test strategy anyway.</td>
+        </tr>
+        <tr>
+          <td><strong>Regex-based injection filter</strong></td>
+          <td>Simple blocklist + structural heuristics</td>
+          <td>Semantic detection of novel injection patterns</td>
+          <td>A classifier-based approach would be more robust, but also more opaque. I wanted something I could explain line-by-line to a regulator. The filter is a first-pass safeguard, not the last line of defense.</td>
+        </tr>
+        <tr>
+          <td><strong>PostgreSQL for operational state, SQLite/memory for graph state</strong></td>
+          <td>Separate persistence backends for different concerns</td>
+          <td>Single-database simplicity</td>
+          <td>These are genuinely different kinds of data with different access patterns. The operational audit trail needs JSONB, foreign keys, and SQL views for governance reporting. The LangGraph checkpoint needs fast serialized state lookup by thread ID. Conflating them would have been a false simplicity.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════ SECTION 6 ══════════════════════════════════════ -->
+  <section>
+    <div class="section-number">Section 06</div>
+    <h2>What I'd do differently in hindsight</h2>
+
+    <div class="hindsight-item">
+      <div class="hi-label">Hindsight #1</div>
+      <h4>I'd design the agent interface as a protocol, not an assumption</h4>
+      <p>Right now, the orchestrator knows that ClearPath returns a <code>ClearPathOutput</code> with a <code>handoff</code> field and an <code>escalation_required</code> flag. That works for three agents. If I were adding a fourth agent — say, a FuelOptimizer — I'd have to touch the orchestrator node directly. I should have defined a formal <code>AgentOutput</code> protocol (maybe a base Pydantic model with required fields like <code>escalation_required</code>, <code>autonomous_commit_requested</code>, and an optional <code>handoff</code>) so the orchestrator could handle any conforming agent generically. I cut this corner because it felt like over-engineering at the time. At scale, it's the kind of thing that saves you weeks.</p>
+    </div>
+
+    <div class="hindsight-item">
+      <div class="hi-label">Hindsight #2</div>
+      <h4>I'd add structured observability from day one</h4>
+      <p>The <code>orchestrator_events</code> table captures correlated events as raw JSONB. The <code>audit_log</code> gives me a trace. But when I was debugging a HITL resume flow that wasn't re-enqueuing the follow-on agents correctly, I was essentially <code>print()</code>-debugging through the state dict. If I'd instrumented the graph nodes with OpenTelemetry spans from the beginning — even just sending to a local Jaeger instance — I'd have had a visual trace of the state transitions. The absence of structured observability made the hardest debugging problems much worse than they needed to be.</p>
+    </div>
+
+    <div class="hindsight-item">
+      <div class="hi-label">Hindsight #3</div>
+      <h4>I underinvested in the RAG layer</h4>
+      <p>CargoComply's <code>rag_search</code> tool is designed to query <code>regulatory_chunks</code> in PostgreSQL with pgvector. The schema is there. The tool is registered. But populating the corpus with real regulatory text (IATA DGR, ICAO Annex 18, country-specific dangerous goods rules) was something I deferred. As a result, CargoComply's compliance reasoning is only as good as what the LLM already knows from training — which is fine for a prototype but embarrassing for a system whose entire purpose is to get regulatory decisions right. If I were building this for real, the RAG corpus would have been the first thing I built, not the last.</p>
+    </div>
+
+    <div class="hindsight-item">
+      <div class="hi-label">Hindsight #4</div>
+      <h4>The blast-radius cap is a number, not a policy</h4>
+      <p><code>AEROMIND_BLAST_RADIUS_CAP</code> is a configurable integer. That's both its strength and its weakness. The strength: you can tune it per deployment without code changes. The weakness: the number has no semantic meaning to someone reading the config. What does "3 autonomous commits" mean in terms of actual operational risk? I should have made the cap event-type-aware — a <code>NEW_BOOKING</code> with a $50K shipment probably warrants a lower cap than a routine manifest update. The single global cap was the pragmatic choice under time constraints; it's the wrong abstraction for production.</p>
+    </div>
+
+    <div class="hindsight-item">
+      <div class="hi-label">Hindsight #5</div>
+      <h4>I wish I'd written more tests that stressed the governance layer specifically</h4>
+      <p>The test suite covers the happy path (E1 in the evaluation plan), the HITL flow (E2/E3), and the disallowed-tool scenario (E4). But the DG lock (E6) is under-tested — I have a unit test that checks the orchestrator blocks a commit when <code>cargo_is_dg=True</code> and <code>dg_accepted=False</code>, but I don't have an integration test that fires the whole workflow and verifies the violation is logged to the DB with the right detail JSON. The governance layer is the part that matters most in a real deployment, and it deserved proportionally more test coverage than the routing logic.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════ CLOSING ══════════════════════════════════════= -->
+  <div class="closing">
+    <p>The thing I'm most proud of with AeroMind isn't any single technical decision — it's that the system has an actual opinion about what it's allowed to do. Most AI prototypes I see are just "plug in an LLM and iterate on the prompt." AeroMind has a <code>ToolRegistry</code> that will throw a <code>PermissionError</code> and log a <code>governance_violation</code> if an agent steps out of its lane. It has a counter that halts the workflow if too many autonomous decisions pile up. It sanitizes every piece of external text before it touches an LLM prompt. These aren't impressive features in a demo, but they're the difference between something you can deploy and something you can only show.</p>
+    <p style="margin-top: 12px;">I'm still learning. The hindsight section above is honest — there are things I'd do differently. But I think clearly about tradeoffs, I can articulate why I made the decisions I made, and I care about building systems that are explainable and trustworthy rather than just functional. That feels like the right foundation to build on.</p>
+  </div>
+
+</body>
+</html>
